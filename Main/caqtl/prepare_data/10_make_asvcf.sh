@@ -8,9 +8,11 @@
 #SBATCH --cpus-per-task=10
 #SBATCH --mem=40G
 #SBATCH --time=1-00:00:00
-#SBATCH --partition=genoa-std-mem
 #SBATCH --output=prepare_data/asvcf_%A_%a.out
 #SBATCH --error=prepare_data/asvcf_%A_%a.err
+#
+# Partition and account are site-specific and are not set here; pass them on
+# the sbatch command line, or via the repository config (see config.example.sh).
 
 set -euo pipefail
 

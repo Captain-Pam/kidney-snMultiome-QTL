@@ -71,6 +71,35 @@ The RASQUAL version used in the study seeds its random-number generator from
 the current time and process ID; fixed permutation seeds are therefore not
 specified. Only fits with convergence status 0 are used downstream.
 
+#### Submitting the job arrays
+
+Do not write the array range by hand. Run the task-table script and submit the
+commands it prints:
+
+```sh
+bash run/1_make_tasks.sh          # 1,056 final tasks
+bash tune/1_make_tuning_tasks.sh  # 3,696 covariate-tuning tasks
+```
+
+Both are longer than some clusters accept in one job array. A cluster rejects
+an array whose largest index reaches its `MaxArraySize` — Slurm's built-in
+default is 1001, meaning indices 0–1000 — with
+
+```
+sbatch: error: Batch job submission failed: Invalid job array specification
+```
+
+`MaxArraySize` caps the array *index*, not the number of tasks, so widening the
+range does not help: `--array=1000-1055` is refused for the same reason. The
+tasks are instead submitted in batches that each start at index 0, with the
+first task of the batch passed as `TASK_OFFSET`; the array scripts add it to
+`SLURM_ARRAY_TASK_ID` to get the row to read from the task table.
+
+The scripts read the limit from the scheduler (`scontrol show config`), so
+nothing needs configuring. Where the table fits in one array they print a
+single command with no offset. Set `MAX_ARRAY_SIZE` only to override the
+detected value, or on a node where `scontrol` cannot reach the controller.
+
 ### 4. Empirical FDR
 
 Observed lead results are compared with the equally pooled results from the

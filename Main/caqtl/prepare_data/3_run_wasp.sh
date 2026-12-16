@@ -8,9 +8,11 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=2-00:00:00
-#SBATCH --partition=genoa-lrg-mem
 #SBATCH --output=prepare_data/wasp_%A_%a.out
 #SBATCH --error=prepare_data/wasp_%A_%a.err
+#
+# Partition and account are site-specific and are not set here; pass them on
+# the sbatch command line, or via the repository config (see config.example.sh).
 
 set -euo pipefail
 

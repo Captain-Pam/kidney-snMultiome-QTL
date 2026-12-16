@@ -5,14 +5,15 @@
 # Example: INPUT_DIR=/path/to/input OUTPUT_DIR=/path/to/output sbatch Main/peak_gene_linkage/2_submit_open4gene_array.sh
 
 #SBATCH --job-name=open4gene
-#SBATCH --partition=genoa-std-mem
 #SBATCH --cpus-per-task=20
 #SBATCH --mem=200G
 #SBATCH --time=5-00:00:00
-#SBATCH --account=ksusztak-nephrobase
 #SBATCH --array=1-60%10
 #SBATCH --output=open4gene_%A_%a.out
 #SBATCH --error=open4gene_%A_%a.err
+#
+# Partition and account are site-specific and are not set here; pass them on
+# the sbatch command line, or via the repository config (see config.example.sh).
 
 set -euo pipefail
 

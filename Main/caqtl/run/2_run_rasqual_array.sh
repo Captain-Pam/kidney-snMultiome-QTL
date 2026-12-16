@@ -1,14 +1,31 @@
 #!/usr/bin/env bash
 # Purpose: Run one cell-type/chromosome/mode RASQUAL task from a task table.
-# Inputs:  TASKS_FILE, SLURM_ARRAY_TASK_ID and ordered RASQUAL inputs.
+# Inputs:  TASKS_FILE, SLURM_ARRAY_TASK_ID, TASK_OFFSET and ordered RASQUAL inputs.
 # Outputs: OUTPUT_ROOT/<cell_type>/<run_label>/rasqual_*.txt.
-# Run:     sbatch --array=0-<N-1> run/2_run_rasqual_array.sh
+# Run:     bash run/1_make_tasks.sh   # prints the sbatch commands to use
+#
+# Job-array size limit. A cluster will not accept an array whose largest index
+# reaches its MaxArraySize (Slurm's built-in default is 1001, i.e. indices
+# 0-1000); `sbatch --array=0-1055` is then refused outright with
+#
+#   sbatch: error: Batch job submission failed: Invalid job array specification
+#
+# The 1,056 final tasks exceed that default, and raising the range does not
+# help: MaxArraySize caps the index, so --array=1000-1055 is refused as well.
+# The global task index is therefore SLURM_ARRAY_TASK_ID + TASK_OFFSET, and
+# each batch is submitted as --array=0-<size-1> with its first task as the
+# offset. run/1_make_tasks.sh reads the limit from Slurm and prints the
+# submissions; where the table fits in one array it prints a single command and
+# TASK_OFFSET stays 0.
+#
+# The partition is not set here because partition names are site-specific; the
+# submit commands printed by 1_make_tasks.sh pass it from the repository config
+# (see config.example.sh).
 
 #SBATCH --job-name=caqtl_rasqual
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=40G
 #SBATCH --time=3-00:00:00
-#SBATCH --partition=genoa-std-mem
 #SBATCH --output=run/rasqual_%A_%a.out
 #SBATCH --error=run/rasqual_%A_%a.err
 
@@ -18,7 +35,8 @@ RASQUAL_BIN="${RASQUAL_BIN:-software/rasqual/bin/rasqual}"
 RASQUAL_ROOT="prepare_data/output/rasqual"
 TASKS_FILE="${TASKS_FILE:-run/final_tasks.tsv}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-run/output}"
-task_id="${SLURM_ARRAY_TASK_ID:?Submit this script as a Slurm array}"
+array_id="${SLURM_ARRAY_TASK_ID:?Submit this script as a Slurm array}"
+task_id=$((array_id + ${TASK_OFFSET:-0}))
 
 record="$(awk -F '\t' -v line="$((task_id + 2))" 'NR == line {print; exit}' "$TASKS_FILE")"
 [[ -n "$record" ]] || { echo "Error: no task row for index ${task_id}" >&2; exit 1; }

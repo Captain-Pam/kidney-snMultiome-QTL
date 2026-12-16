@@ -2,11 +2,13 @@
 # Example cellSNP-lite + vireo command for one pooled library (HK2385_HK2814, donors HK2385 + HK2814), RNA BAM.
 # One such job is run per library; the Slurm loop generator is not shown.
 # The donor VCF here is chr-renamed (chr1 -> 1) beforehand: see preprocess_vcf/rename.sh
-#SBATCH --partition=standard
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=64G
 #SBATCH --job-name=HK2385_HK2814
+#
+# Partition and account are site-specific and are not set here; pass them on
+# the sbatch command line, or via the repository config (see config.example.sh).
 
 conda activate cellSNP
 
