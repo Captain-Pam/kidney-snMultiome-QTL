@@ -1,11 +1,13 @@
 #!/bin/bash
 # Example demuxlet command for one pooled library (HK2385_HK2814, donors HK2385 + HK2814).
 # One such job is run per library; the Slurm loop generator is not shown.
-#SBATCH --partition=standard
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=64G
 #SBATCH --job-name=dem_HK2385_HK2814
+#
+# Partition and account are site-specific and are not set here; pass them on
+# the sbatch command line, or via the repository config (see config.example.sh).
 
 # 1. subset the WGS VCF to the two pooled donors and drop uninformative / low-quality sites
 bcftools view path/to/wgs_donors.vcf.gz \
