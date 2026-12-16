@@ -28,7 +28,9 @@ def main():
     p.add_argument("--cov", required=True, help="comma-separated covariate files")
     p.add_argument("--out", required=True, help="output CSV")
     p.add_argument("--window", type=int, default=250000, help="cis window (+/- bp)")
-    p.add_argument("--maf", type=float, default=0.1, help="minor allele freq threshold")
+    p.add_argument("--maf", type=float, default=0.05,
+                   help="minor allele frequency threshold, passed to tensorQTL as "
+                        "maf_threshold (two-sided, on min(af, 1 - af))")
     p.add_argument("--fdr", type=float, default=0.1, help="genome-wide FDR")
     args = p.parse_args()
 

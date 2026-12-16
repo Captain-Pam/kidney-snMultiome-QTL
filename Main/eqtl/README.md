@@ -54,19 +54,32 @@ Genotype PCs are prepared for tuning only.
 ## 3. `run/`
 
 `run_eqtl.sh` runs, per cell type, two tensorQTL passes with **5 PEER factors**
-(fixed across all cell types) and no genotype PCs:
+(fixed across all cell types) and no genotype PCs. Thresholds and the GPU
+partition come from the repository config (`config.example.sh` at the root):
 
-- `src/map_cis.py` — permutation pass, window **±250 kb**, **MAF ≥ 0.1**;
+- `src/map_cis.py` — permutation pass, window **±`EQTL_WINDOW`** (default
+  ±250 kb), **MAF ≥ `QTL_MAF`** (default 0.05, two-sided);
   genome-wide FDR via `calculate_qvalues` (λ = 0.85) → per-gene `qval`,
   `pval_nominal_threshold`.
 - `src/map_nominal.py` — nominal pass, window **±500 kb**, all variant-gene
   pairs (per chr).
 
-`assemble_parquet.py` merges the two passes (filtering `af ≥ 0.1`,
-`|start_distance| < 250 kb`, adding REF/ALT alleles) into:
+`assemble_parquet.py` merges the two passes into:
 
 - `run/all_parquets/<ct>.parquet` — all cis pairs with gene-level `egene_qval`.
-- `run/fdr/<ct>.parquet` — significant eGenes only (`egene_qval < 0.1`).
+- `run/fdr/<ct>.parquet` — significant eGenes only (`egene_qval < --fdr`).
+
+The nominal pass is run unfiltered on a wider window, so this step applies the
+cis window and the allele-frequency filter, and adds the REF/ALT alleles. The
+filter is **two-sided on the minor allele frequency**: a variant is kept when
+`min(af, 1 - af) >= --maf`, so the threshold means the same thing as
+tensorQTL's own `maf_threshold` in the permutation pass. `af` alone is the ALT
+allele frequency, so a one-sided `af >= --maf` would also keep variants whose
+minor allele frequency is below the threshold.
+
+```
+python run/assemble_parquet.py --maf "${QTL_MAF}" --window "${EQTL_WINDOW}"
+```
 
 These parquet tables are the inputs to the fine-mapping (`../susie`) and
 colocalization (`../coloc`) pipelines.
