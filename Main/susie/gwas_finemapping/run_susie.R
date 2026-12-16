@@ -26,18 +26,33 @@ locus <- args[1]
 gr_indep <- readRDS('egfr_gr.rds')
 egfr_list <- readRDS('egfr_list_1m.rds')
 
-susie_meta <- rep(NA, 7)
-names(susie_meta) <- c('total_snps','outlier_snps','finemap_snps','lambda','alignment','converge','cs')
-outlier_thres <- 5
-N <- 1.7e6
+# `error` records whether runsusie() raised an error. `converged` and `niter`
+# record whether the IBSS algorithm actually converged: susieR returns a
+# non-converged fit with a warning rather than an error, so the two differ.
+susie_meta <- rep(NA, 9)
+names(susie_meta) <- c('total_snps','outlier_snps','finemap_snps','lambda',
+                       'alignment','error','converged','niter','cs')
+
+getenv_num <- function(name, default) {
+    v <- Sys.getenv(name)
+    if (nzchar(v)) as.numeric(v) else default
+}
+
+outlier_thres <- getenv_num('SUSIE_OUTLIER_Z', 5)       # |z_std_diff| cutoff
+max_iter <- getenv_num('SUSIE_MAX_ITER', 500)
+N <- getenv_num('GWAS_N', 1.7e6)                        # GWAS sample size
+
+# The LD block index is built by ld_reference/process_LD.R, which takes the
+# panel directory as a parameter. The GWAS summary statistics and the LD panel
+# must be in the same genome build; these scripts do not convert coordinates.
 LD_gr <- readRDS('../ld_reference/LD_gr.rds') # from ld_reference/process_LD.R
 
 outdir <- paste0('outputs/', locus, '/')
 dir.create(outdir)
         
 egfr_tmp <- egfr_list[[locus]] # eGFR sum stats
-egfr_tmp$hg19_id1 <- egfr_tmp$vid
-egfr_tmp$hg19_id2 <- egfr_tmp$vid2
+egfr_tmp$panel_id1 <- egfr_tmp$vid
+egfr_tmp$panel_id2 <- egfr_tmp$vid2
 
 snp_file <- paste0(outdir, 'tmp_snps.csv')
 ld_file <-  paste0(outdir, 'ld_m_tmp.csv')
@@ -67,11 +82,11 @@ colnames(ld_m) <- rownames(ld_m)
 
 # harmonize effect allele with ref panel
 egfr_dt <- data.table(data.frame(mcols(egfr_tmp)))
-egfr_dt <- egfr_dt[egfr_dt$hg19_id1 %in% rownames(ld_m) | egfr_dt$hg19_id2 %in% rownames(ld_m)]
-egfr_dt$id_harmonized <- egfr_dt$hg19_id2
-toflip <- egfr_dt$hg19_id1 %in% rownames(ld_m)
+egfr_dt <- egfr_dt[egfr_dt$panel_id1 %in% rownames(ld_m) | egfr_dt$panel_id2 %in% rownames(ld_m)]
+egfr_dt$id_harmonized <- egfr_dt$panel_id2
+toflip <- egfr_dt$panel_id1 %in% rownames(ld_m)
 if (sum(toflip)>0) {
-    egfr_dt$id_harmonized[toflip] <- egfr_dt$hg19_id1[toflip]
+    egfr_dt$id_harmonized[toflip] <- egfr_dt$panel_id1[toflip]
     egfr_dt$BETA[toflip] <- (-egfr_dt$BETA[toflip])
 }
 egfr_dt <- egfr_dt[!duplicated(egfr_dt$id_harmonized)]
@@ -106,20 +121,25 @@ susie_meta['lambda'] <- estimate_s_rss(d2[['beta']]/sqrt(d2[['varbeta']]), d2[['
 susie_meta['alignment'] <- check_alignment(d2, do_plot=F)
 
 fitted_rss <- tryCatch({
-    runsusie(d2, max_iter=500, repeat_until_convergence=F)
+    runsusie(d2, max_iter=max_iter, repeat_until_convergence=F)
 }, error = function(e) {
     NULL
 })
-     
+
 if (is.null(fitted_rss)) {
     system(paste0('rm -r ', outdir))
-    susie_meta['converge'] <- 0
+    susie_meta['error'] <- 1
     write.csv(susie_meta, paste0(outdir, 'meta.csv'))
-    stop("stopped due to susie not converge.")
-
+    stop("stopped: runsusie() raised an error.")
 }
 
-susie_meta['converge'] <- 1
+susie_meta['error'] <- 0
+susie_meta['converged'] <- as.integer(isTRUE(fitted_rss$converged))
+susie_meta['niter'] <- if (is.null(fitted_rss$niter)) NA else fitted_rss$niter
+if (!isTRUE(fitted_rss$converged)) {
+    warning(sprintf('locus %s: SuSiE did not converge in %d iterations; the fit is saved and flagged.',
+                    locus, max_iter))
+}
 egfr_dt$variable <- 1:nrow(egfr_dt)
 res_susie <- merge(x=egfr_dt, y=summary(fitted_rss)$vars, 
                    by="variable", all.x=TRUE)        
