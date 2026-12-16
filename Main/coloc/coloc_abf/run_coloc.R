@@ -1,7 +1,39 @@
+# GWAS-eQTL colocalization with coloc.abf, single causal variant per locus.
+#
+# Works on hg38 summary statistics; no LD panel is needed.
+#
+# Settings are read from the environment, so they can be set once in the
+# repository config (see config.example.sh) and are never hard-coded here:
+#
+#   GWAS_N       GWAS sample size passed to coloc for the trait (default 1.7e6,
+#                the eGFR meta-analysis). coloc uses N together with MAF to
+#                derive the trait's phenotype variance, so it must be the GWAS
+#                sample size and not the number of QTL donors.
+#   COLOC_PPH4   PP.H4 at which a pair is called colocalized (default 0.7)
+#   GWAS_WINDOW  width in bp of the window centred on each GWAS index variant
+#                (default 100000)
+#   MIN_SHARED   minimum number of variants shared between the two datasets
+#                (default 20)
+#
+# Run from the coloc/coloc_abf/ directory.
 library(data.table)
 library(rtracklayer)
 library(coloc)
 library(arrow)
+
+getenv_num <- function(name, default) {
+    v <- Sys.getenv(name)
+    if (nzchar(v)) as.numeric(v) else default
+}
+
+GWAS_N      <- getenv_num('GWAS_N', 1.7e6)
+COLOC_PPH4  <- getenv_num('COLOC_PPH4', 0.7)
+GWAS_WINDOW <- getenv_num('GWAS_WINDOW', 100000)
+MIN_SHARED  <- getenv_num('MIN_SHARED', 20)
+
+message(sprintf('GWAS N = %s, PP.H4 >= %s, window = %s bp, min shared SNPs = %s',
+                format(GWAS_N, scientific = FALSE), COLOC_PPH4,
+                format(GWAS_WINDOW, scientific = FALSE), MIN_SHARED))
 
 var2pos <- function(var_id) {
     pos <- as.numeric(sapply(strsplit(var_id, ':'), function(x) {x[2]}))
@@ -10,7 +42,7 @@ var2pos <- function(var_id) {
 
 # Load shared data
 indep <- readRDS('data/gwas/gr_indep.rds')
-loci_gr <- resize(indep, width=100000, fix='center')
+loci_gr <- resize(indep, width = GWAS_WINDOW, fix = 'center')
 egfr_list <- readRDS('data/gwas/egfr_list.rds')
 genes_list <- readRDS('gene_gr.rds')  # gene window
 
@@ -19,7 +51,6 @@ cts <- gsub('.parquet', '', list.files('data/eqtl/tensorqtl/all_parquets/'))
 dir.create('outputs', showWarnings = FALSE)
 dir.create('coloc_res', showWarnings = FALSE)
 
-N_egfr <- 1.7e6
 all_output_df <- list()
 
 for (i in cts) {
@@ -33,8 +64,7 @@ for (i in cts) {
     eqtl_all$tmp <- sub(":[^:]+:[^:]+$", "", eqtl_all$variant_id)
     eqtl_all$id1 <- paste0(eqtl_all$tmp, ':', eqtl_all$A2, ':', eqtl_all$A1)
     eqtl_all$id2 <- paste0(eqtl_all$tmp, ':', eqtl_all$A1, ':', eqtl_all$A2)
-    
-    egenes <- unique(eqtl_all[eqtl_all$egene_qval < 0.05, ]$phenotype_id)
+
     eqtl_all_list <- split(eqtl_all, eqtl_all$phenotype_id)
 
     ###########
@@ -43,7 +73,7 @@ for (i in cts) {
     Y <- data.frame(fread(sprintf('data/eqtl/expression_bed/%s.expression.bed.gz', i)))
     rownames(Y) <- Y$gene_id
     Y <- Y[, 5:ncol(Y)]
-    N_eqtl <- ncol(Y)
+    message(sprintf('  %d donors, %d genes', ncol(Y), nrow(Y)))
     Y_sd <- apply(Y, 1, sd)
 
     #######################
@@ -77,18 +107,18 @@ for (i in cts) {
         # egfr sum stats
         egfr_tmp <- as.data.table(mcols(egfr_list[[l]]))
         setkey(egfr_tmp, 'vid')
-        
+
         # find overlapping snps, flip for eqtl
         eqtl_tmp <- eqtl_all_list[[g]]
         eqtl_tmp <- eqtl_tmp[(eqtl_tmp$id1 %in% egfr_tmp$vid) | (eqtl_tmp$id2 %in% egfr_tmp$vid)]
         eqtl_tmp[, id_final := ifelse(id1 %in% egfr_tmp$vid, id1, id2)]
         eqtl_tmp <- unique(eqtl_tmp, by = "id_final")
-        eqtl_tmp[, slope := ifelse(id_final == id1, slope, -slope)]        
+        eqtl_tmp[, slope := ifelse(id_final == id1, slope, -slope)]
         setkey(eqtl_tmp, 'id_final')
-        
+
         ovlp_snp <- eqtl_tmp$id_final
         output_df[j, 'nsnps'] = length(ovlp_snp)
-        if (length(ovlp_snp) < 20) next
+        if (length(ovlp_snp) < MIN_SHARED) next
 
         egfr_tmp <- egfr_tmp[ovlp_snp]
         eqtl_tmp <- eqtl_tmp[ovlp_snp]
@@ -106,7 +136,7 @@ for (i in cts) {
                    snp = egfr_tmp$vid,
                    position = egfr_tmp$POS_hg38,
                    type = 'quant',
-                   N = N_egfr,
+                   N = GWAS_N,
                    MAF = egfr_tmp$MAF)
 
         # coloc
@@ -127,10 +157,10 @@ for (i in cts) {
         output_df[j, 'eQTL_z'] <- df[top_snp, 'z.df1']
         output_df[j, 'eGFR_z'] <- df[top_snp, 'z.df2']
 
-        # Save RDS when PP.H4.abf >= 0.7.
-        if (output_df[j, 'PP.H4.abf'] >= 0.7) {
+        # Save the full coloc input and result for colocalizing pairs.
+        if (output_df[j, 'PP.H4.abf'] >= COLOC_PPH4) {
             save_list <- list(eqtl = d1, egfr = d2, res = res)
-            saveRDS(save_list, sprintf('coloc_res/%s.%s.%s.rds', i, g, l))            
+            saveRDS(save_list, sprintf('coloc_res/%s.%s.%s.rds', i, g, l))
         }
     }
 
@@ -139,7 +169,7 @@ for (i in cts) {
     all_output_df[[i]] <- output_df
 }
 
-# Combine and filter for PP.H4.abf >= 0.7.
+# Combine and keep the colocalizing pairs.
 combined <- rbindlist(all_output_df)
-combined <- combined[PP.H4.abf >= 0.7]
-fwrite(combined, 'coloc_0.7_z.csv')
+combined <- combined[PP.H4.abf >= COLOC_PPH4]
+fwrite(combined, sprintf('coloc_%s_z.csv', COLOC_PPH4))
