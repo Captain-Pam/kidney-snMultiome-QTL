@@ -1,0 +1,15 @@
+# Ambient-RNA removal and cell calling (Main/cellbender/).
+#
+#   conda env create -f envs/cellbender.yml && conda activate cellbender
+#
+# Needs a CUDA GPU.
+name: cellbender
+channels:
+  - conda-forge
+dependencies:
+  - python=3.8
+  - cuda-version=12.3
+  - pip
+  - pip:
+      - cellbender==0.3.2
+      - torch==2.4.1

@@ -1,0 +1,15 @@
+# TWAS fine-mapping with FOCUS (Main/sctwas/2_stage2_focus/).
+#
+#   conda env create -f envs/focus.yml && conda activate focus
+name: focus
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.7
+  - pip
+  - pip:
+      - pyfocus==0.802
+      - numpy==1.21.6
+      - pandas==1.3.5
+      - pandas-plink==2.2.9

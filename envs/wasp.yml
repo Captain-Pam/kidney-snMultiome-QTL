@@ -1,0 +1,21 @@
+# Reference-bias correction of ATAC reads before caQTL mapping
+# (Main/caqtl/prepare_data/3_run_wasp.sh).
+#
+#   conda env create -f envs/wasp.yml && conda activate wasp
+#
+# WASP itself is a set of scripts, not a package; the reported results used
+# WASP v0.3.4 from https://github.com/bmvdgeijn/WASP.
+name: wasp
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - numpy=1.23.5
+  - pandas=2.3.3
+  - scipy
+  - pysam
+  - pytables
+  - hdf5
+  - bwa
+  - subset-bam=1.1.0

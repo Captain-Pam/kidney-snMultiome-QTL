@@ -1,0 +1,19 @@
+# Mediated expression score regression (Main/mesc/).
+#
+#   conda env create -f envs/mesc.yml && conda activate mesc
+#
+# MESC has no release and runs on Python 2.7; the reported results used the
+# upstream repository at https://github.com/douglasyao/mesc. Clone it and run
+# the scripts from that checkout inside this environment.
+name: mesc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=2.7
+  - bitarray=0.8
+  - pip
+  - pip:
+      - numpy==1.16.6
+      - pandas==0.24.2
+      - scipy==1.2.3

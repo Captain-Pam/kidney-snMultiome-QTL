@@ -1,0 +1,23 @@
+# Peak calling and the consensus peak set (Main/peaks/, Main/qc/).
+#
+#   conda env create -f envs/atac.yml && conda activate atac
+#
+# SnapATAC2 2.9.0.dev0 is a development build installed from the project's
+# repository; MACS3 is called through SnapATAC2.
+name: atac
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.13.3
+  - pyarrow
+  - h5py
+  - hdf5
+  - polars
+  - rustworkx
+  - pip
+  - pip:
+      - snapatac2==2.9.0.dev0
+      - macs3==3.0.3
+      - scanpy==1.11.1
+      - anndata==0.10.9

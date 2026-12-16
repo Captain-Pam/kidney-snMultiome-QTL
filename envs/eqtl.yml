@@ -1,0 +1,22 @@
+# cis-eQTL mapping with tensorQTL (Main/eqtl/).
+#
+#   conda env create -f envs/eqtl.yml && conda activate eqtl
+#
+# Needs a CUDA GPU for the mapping passes; tensorQTL runs on CPU as well, more
+# slowly. pandas-plink reads the plink genotypes and rpy2 plus
+# bioconductor-qvalue provide the Storey q-value calculation tensorQTL calls.
+name: eqtl
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - rpy2=3.6.4
+  - bioconductor-qvalue=2.38.0
+  - pip
+  - pip:
+      - tensorqtl==1.0.10
+      - numpy==1.26.4
+      - pandas==2.3.3
+      - pandas-plink==2.3.2
+      - torch==2.9.0

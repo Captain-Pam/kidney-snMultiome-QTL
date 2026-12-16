@@ -1,0 +1,24 @@
+# caQTL mapping with RASQUAL (Main/caqtl/run, Main/caqtl/tune).
+#
+#   conda env create -f envs/caqtl.yml && conda activate caqtl
+#
+# RASQUAL has no release; it is built from source against the GSL and CLAPACK
+# in this environment:
+#
+#   git clone https://github.com/natsuhiko/rasqual.git software/rasqual
+#   cd software/rasqual && git checkout 5aa553c
+#   cd src && make && cd ASVCF && make
+#
+# The reported results used commit 5aa553c (2021-04-24). Point RASQUAL_BIN at
+# the resulting binary; it defaults to software/rasqual/bin/rasqual.
+name: caqtl
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - gsl=2.8
+  - clapack
+  - openblas
+  - samtools
+  - bcftools
+  - htslib          # tabix, used to slice the cis window per peak

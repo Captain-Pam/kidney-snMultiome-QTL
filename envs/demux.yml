@@ -1,0 +1,22 @@
+# Donor demultiplexing of pooled libraries (Main/demultiplex/).
+#
+#   conda env create -f envs/demux.yml && conda activate demux
+#
+# The three demultiplexing tools are not conda packages here. The reported
+# results used, each from its own release or container:
+#
+#   souporcell v2.0   https://github.com/wheaton5/souporcell  (singularity image)
+#   vireo v0.5.8      https://github.com/single-cell-genetics/vireo  (pip install vireoSNP==0.5.8)
+#   demuxlet          https://github.com/statgen/popscle  (built from source)
+#
+# This environment provides the shared variant-handling tools the wrapper
+# scripts in Main/demultiplex/ call around them.
+name: demux
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.10
+  - samtools
+  - bcftools
+  - htslib
