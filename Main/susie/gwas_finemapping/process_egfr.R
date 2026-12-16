@@ -5,8 +5,9 @@ library(arrow)
 #############
 # sum stats #
 #############
-# hg19
-sumstats <- 'data/gwas/eGFR_sumstats.harmonized.txt.gz' # harmonized eGFR meta-analysis summary statistics (hg19)
+# Must be in the same genome build as the LD reference panel used for
+# fine-mapping: the downstream scripts do not convert coordinates.
+sumstats <- 'data/gwas/eGFR_sumstats.harmonized.txt.gz' # harmonized eGFR meta-analysis summary statistics
 egfr <- fread(sumstats)
 egfr <- egfr[!is.na(egfr$POS),]
 egfr$vid  <- paste0('chr', egfr$CHR, ':', egfr$POS, ':', egfr$ALT,':', egfr$REF)

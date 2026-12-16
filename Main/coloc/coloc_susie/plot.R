@@ -11,12 +11,18 @@ var2pos <- function(var_id) {
     return(pos)
 }
 
-coloc_res <- fread('coloc_0.7.csv')
+getenv_num <- function(name, default) {
+    v <- Sys.getenv(name)
+    if (nzchar(v)) as.numeric(v) else default
+}
+COLOC_PPH4 <- getenv_num('COLOC_PPH4', 0.7)
+coloc_res <- fread(sprintf('coloc_%s.csv', COLOC_PPH4))
 
 # make exons_df shorter
 # use all transcripts of coloc genes
 # for rest of genes, keep only protein coding ones
-exons_df <- readRDS('data/reference/gene_model_hg19.rds')
+# Gene model in the same build as the summary statistics and the LD panel.
+exons_df <- readRDS(Sys.getenv('GENE_MODEL', 'data/reference/gene_model_hg38.rds'))
 exons_df$transcript_level <- 100
 exons_df[which(exons_df$tag=='appris_principal'),]$transcript_level <- 1
 exons_df[which(exons_df$tag=='basic'),]$transcript_level <- 2
@@ -109,7 +115,7 @@ for (i in 1:nrow(coloc_res)) {
     p4 <- ggplot(res_g, aes(x=pos, y=variable_prob)) + geom_point(size=1, alpha=0.8) + 
                 geom_point(data=subset(res_g, res_g$cs!=-1), aes(color=cs)) + theme_classic() + 
                 geom_point(data = res_g[res_g$id_harmonized==top_snp,], shape = 1, size = 5, color = "red") + 
-                labs(x='hg19 coord', y='PIP') +
+                labs(x='position', y='PIP') +
                 scale_y_continuous(labels = function(x) {formatC(x, width = 6)}) + 
                 scale_x_continuous(expand=c(0,0), limits=c(winL,winR)) + custom_theme
 

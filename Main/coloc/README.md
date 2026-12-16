@@ -25,7 +25,6 @@ written into the scripts, so they can be set once in the repository config (see
 | `GWAS_WINDOW` | `100000` | `coloc_abf`, width of the window centred on each GWAS index variant |
 | `MIN_SHARED` | `20` | `coloc_abf`, minimum variants shared between the two datasets |
 | `MIN_SHARED_SUSIE` | `50` | `coloc_susie`, the same for the SuSiE fits |
-| `REQUIRE_SUSIE_CONVERGED` | `1` | `coloc_susie`, use only SuSiE fits that converged |
 
 ## Paths
 
@@ -55,7 +54,7 @@ Consumes the fitted SuSiE objects from `../susie`, in the LD panel's build.
 
 | File | Inputs | Outputs |
 |------|--------|---------|
-| `run_coloc.R` | GWAS + eQTL SuSiE fits (`rss.rds`) with ≥ 1 credible set and, unless `REQUIRE_SUSIE_CONVERGED=0`, a converged fit; `susie_meta.csv` / `susie_<ct>.csv`; gene/locus `GRanges` for overlap | Per colocalizing pair `outputs/<ct>_<locus>_<gene>/coloc_res.{rds,csv}` (saved when PP.H4 ≥ `COLOC_PPH4`); combined `coloc_all.csv` (every CS-pair test) |
+| `run_coloc.R` | GWAS + eQTL SuSiE fits (`rss.rds`) with ≥ 1 credible set (only converged fits are written, see `susie/README.md`); `susie_meta.csv` / `susie_<ct>.csv`; gene/locus `GRanges` for overlap | Per colocalizing pair `outputs/<ct>_<locus>_<gene>/coloc_res.{rds,csv}` (saved when PP.H4 ≥ `COLOC_PPH4`); combined `coloc_all.csv` (every CS-pair test) |
 | `filter_coloc.R` | `coloc_all.csv`; the saved `coloc_res.rds`; eQTL + eGFR sumstats | `coloc_<PP.H4>.csv` — colocalizing pairs annotated with **top colocalizing SNP** (max `SNP.PP.H4`), REF/ALT, and directional `eQTL_z` / `eGFR_z` (sign-aligned to a common ALT allele) |
 | `plot.R` | `coloc_<PP.H4>.csv`; eGFR + eQTL `res_susie.csv`; gene models in the panel's build | `plots/*.pdf` — 5-panel plots: eGFR −log10P, eGFR PIP, eQTL −log10Q, eQTL PIP, gene track; colored by credible set |
 

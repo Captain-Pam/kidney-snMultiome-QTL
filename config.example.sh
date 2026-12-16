@@ -57,5 +57,3 @@ export QTL_FDR=0.1
 export COLOC_PPH4=0.7
 # GWAS sample size passed to coloc for the eGFR meta-analysis.
 export GWAS_N=1700000
-# Require SuSiE to have converged before a fit is used downstream.
-export REQUIRE_SUSIE_CONVERGED=1

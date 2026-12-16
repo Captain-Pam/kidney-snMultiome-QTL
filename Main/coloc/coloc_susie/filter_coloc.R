@@ -1,16 +1,29 @@
+# Annotate the colocalizing credible-set pairs from coloc.susie with their top
+# shared variant and the directional z-scores of both traits at that variant.
+#
+# COLOC_PPH4 (environment, default 0.7) sets the PP.H4 cutoff; see
+# config.example.sh.
 library(data.table)
 library(GenomicRanges)
 library(arrow)
+
+getenv_num <- function(name, default) {
+    v <- Sys.getenv(name)
+    if (nzchar(v)) as.numeric(v) else default
+}
+
+COLOC_PPH4 <- getenv_num('COLOC_PPH4', 0.7)
 
 var2pos <- function(var_id) {
     pos <- as.numeric(sapply(strsplit(var_id, ':'), function(x) {x[2]}))
     return(pos)
 }
 
-# Filter colocalization results at PP.H4 >= 0.7.
 outputs <- fread('coloc_all.csv')
-outputs <- unique(outputs) # duplicates because i computed some loci multiple times.
-outputs <- outputs[which(outputs$PP.H4.abf >= 0.7),]
+# A locus overlapping several genes is tested once per gene, so the same
+# credible-set pair can appear more than once in the combined table.
+outputs <- unique(outputs)
+outputs <- outputs[which(outputs$PP.H4.abf >= COLOC_PPH4),]
 outputs[, top_snp := as.character(NA)]
 outputs[, cond_pph4 := as.numeric(NA)]
 
@@ -90,4 +103,4 @@ for (i in 1:nrow(outputs)) {
     print(i)
 }
 
-fwrite(outputs, 'coloc_0.7.csv')
+fwrite(outputs, sprintf('coloc_%s.csv', COLOC_PPH4))

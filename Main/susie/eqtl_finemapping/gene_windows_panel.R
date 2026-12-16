@@ -25,4 +25,5 @@ for (i in cts) {
     res_list[[i]] <- res_gr
     print(i)
 }
-saveRDS(res_list, 'gene_gr_hg19.rds')
+# Spans are in the LD panel's build, because id_harmonized is.
+saveRDS(res_list, 'gene_gr_panel.rds')

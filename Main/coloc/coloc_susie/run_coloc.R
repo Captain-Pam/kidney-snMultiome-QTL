@@ -1,6 +1,36 @@
+# GWAS-eQTL colocalization with coloc.susie, allowing several causal variants
+# per locus. Consumes the SuSiE fits from ../../susie.
+#
+# Settings are read from the environment (see config.example.sh):
+#
+#   COLOC_PPH4                PP.H4 at which a credible-set pair is saved
+#                             (default 0.7)
+#   MIN_SHARED_SUSIE          minimum variants shared between the two fits
+#                             (default 50)
+#
+# Run from the coloc/coloc_susie/ directory.
 library(coloc)
 library(data.table)
 library(rtracklayer)
+
+getenv_num <- function(name, default) {
+    v <- Sys.getenv(name)
+    if (nzchar(v)) as.numeric(v) else default
+}
+
+COLOC_PPH4 <- getenv_num('COLOC_PPH4', 0.7)
+MIN_SHARED <- getenv_num('MIN_SHARED_SUSIE', 50)
+
+# Keep the fits that have at least one credible set. Convergence is not
+# re-checked here: susie/*/run_susie.R calls runsusie() with
+# repeat_until_convergence = FALSE, which errors instead of returning an
+# unconverged fit, so a gene or locus that did not converge has no rss.rds and
+# cannot reach this script. Those rows carry error = 1 and cs = NA.
+usable_fits <- function(df) {
+    df[which(df$cs > 0), ]
+}
+
+message(sprintf('PP.H4 >= %s, min shared SNPs = %s', COLOC_PPH4, MIN_SHARED))
 
 var2pos <- function(var_id) {
     pos <- as.numeric(sapply(strsplit(var_id, ':'), function(x) {x[2]}))
@@ -12,12 +42,12 @@ var2pos <- function(var_id) {
 ########
 egfr_path <- '../../susie/gwas_finemapping/outputs/'
 egfr_res <- read.csv('../../susie/gwas_finemapping/susie_meta.csv')
-egfr_res <- egfr_res[egfr_res$cs>0,] # credible sets
+egfr_res <- usable_fits(egfr_res)
 egfr_loci <- egfr_res$X
 egfr_gr <- readRDS('../../susie/gwas_finemapping/egfr_gr.rds')
 egfr_gr <- egfr_gr[egfr_loci]
 
-genes_gr <- readRDS('../../susie/eqtl_finemapping/gene_gr_hg19.rds')
+genes_gr <- readRDS('../../susie/eqtl_finemapping/gene_gr_panel.rds')
 
 dir.create('outputs')
 cts <- gsub('.parquet', '', list.files('data/eqtl/tensorqtl/all_parquets'))
@@ -26,7 +56,7 @@ output_list <- list()
 
 for (i in cts) {
     eqtl_res <- read.csv(sprintf('../../susie/eqtl_finemapping/susie_%s.csv', i), row.names=1)
-    eqtl_res <- eqtl_res[which(eqtl_res$cs>0), ]
+    eqtl_res <- usable_fits(eqtl_res)
     eqtl_genes <- rownames(eqtl_res)
 
     eqtl_gene_gr <- genes_gr[[i]]
@@ -55,7 +85,7 @@ for (i in cts) {
             setkey(t2, id_harmonized)
             ovlp <- intersect(t1$id_harmonized, t2$id_harmonized)
 
-            if (length(ovlp)<50) {next}
+            if (length(ovlp) < MIN_SHARED) {next}
             
             toplot <- data.frame(vid=ovlp, 
                                  egfr=t1[ovlp,c('variable_prob','cs')], 
@@ -70,7 +100,7 @@ for (i in cts) {
             res_list[[length(res_list) + 1 ]] <- res
     
             if (all(is.na(res$PP.H4.abf))) {next}
-            if (max(res$PP.H4.abf) < 0.7) {next}
+            if (max(res$PP.H4.abf) < COLOC_PPH4) {next}
     
             outdir <- sprintf('outputs/%s_%s_%s', i, l, g)
             dir.create(outdir)
