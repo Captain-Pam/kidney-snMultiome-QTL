@@ -7,10 +7,9 @@ dense correlation matrix restricted to the query variants, with
 ``chr:pos:A1:A2`` row and column labels.
 
 The query table lists each variant under both allele orientations, because the
-reference panel's own orientation is not known in advance. The column names
-holding the two orientations are given by --id-cols; the panel-neutral default
-is ``panel_id1,panel_id2``, and the legacy ``hg19_id1,hg19_id2`` names are
-accepted as a fallback.
+reference panel's own orientation is not known in advance. --id-cols names the
+columns holding those orientations, so a table that labels them differently is
+read by naming its columns rather than by editing this script.
 
 The variant coordinates must already be in the panel's genome build; no
 coordinates are converted here or by the callers.
@@ -21,8 +20,6 @@ import os
 
 import pandas as pd
 import scipy.sparse as sparse
-
-LEGACY_ID_COLS = ('hg19_id1', 'hg19_id2')
 
 
 def load_ld_npz(ld_prefix):
@@ -54,13 +51,15 @@ def load_ld_npz(ld_prefix):
 
 def resolve_id_cols(tmp_snps, requested):
     cols = [c.strip() for c in requested.split(',') if c.strip()]
-    if all(c in tmp_snps.columns for c in cols):
-        return cols
-    if all(c in tmp_snps.columns for c in LEGACY_ID_COLS):
-        return list(LEGACY_ID_COLS)
-    raise SystemExit(
-        'query table has none of the expected id columns: %s (or the legacy %s). '
-        'Columns present: %s' % (cols, list(LEGACY_ID_COLS), list(tmp_snps.columns)))
+    if not cols:
+        raise SystemExit('--id-cols named no columns')
+    missing = [c for c in cols if c not in tmp_snps.columns]
+    if missing:
+        raise SystemExit(
+            'query table is missing the id column(s) %s. Columns present: %s. '
+            'Use --id-cols to name the columns holding the two allele '
+            'orientations.' % (missing, list(tmp_snps.columns)))
+    return cols
 
 
 def main():
