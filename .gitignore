@@ -1,0 +1,50 @@
+# The scripts in this repository read and write individual-level genotypes,
+# donor-level phenotype matrices and covariates. None of that belongs in the
+# repository, and the paths below are the ones the documented defaults use.
+# Keeping that data outside the repository entirely is still the right
+# arrangement; this file is a second line of defence against `git add -A`.
+
+# Local configuration, written from config.example.sh. Holds absolute paths to
+# software and to controlled data.
+/config.sh
+
+# Default root for inputs and outputs in the documented commands, which are run
+# from the repository root.
+/data/
+
+# The eQTL and caQTL preparation stages write donor-level phenotypes and
+# covariates here. Named exactly, because Main/s2f_models/data/ holds tracked
+# scripts and a wildcard would hide them.
+/Main/eqtl/prepare_data/anndata/
+/Main/eqtl/prepare_data/sample_qc/
+/Main/eqtl/prepare_data/pca/
+/Main/eqtl/prepare_data/bed/
+/Main/eqtl/prepare_data/covs/
+/Main/eqtl/prepare_data/peer/
+/Main/caqtl/prepare_data/output/
+
+# Main/eqtl/README.md and Main/caqtl/README.md are run from their own
+# directories, so their data/ is not the repository-root one above. These hold
+# the h5ad objects, genotypes, barcode lists and donor metadata those pipelines
+# read.
+/Main/eqtl/data/
+/Main/caqtl/data/
+
+# Scratch. MESC's expression-score step writes per-feature genotype subsets,
+# phenotype files and GRMs under MESC_TMP_DIR.
+/tmp/
+
+# Working directory used by Main/sldsc/examples/README.md.
+/example_run/
+
+# Scheduler logs, which can carry sample identifiers.
+*.out
+*.err
+slurm-*.out
+
+# R and Python leftovers
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*.pyc

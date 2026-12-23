@@ -1,0 +1,12 @@
+CNT_CD_PC
+DCT
+DTL_ATL
+EC
+IC
+Immune
+PEC
+PTS
+injPT
+Podocyte
+Stromal
+TAL

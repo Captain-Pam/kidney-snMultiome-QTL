@@ -69,7 +69,7 @@ SnapATAC2 2.9.0.dev0 is a development build; the Methods cite it as v2.9.
 | pyfocus | 0.802 | `focus.yml` | `Main/sctwas/` TWAS fine-mapping |
 | SMR | site install | — | `Main/smr/` SMR and HEIDI |
 | Open4Gene | 1.1.0 | site install (R) | `Main/peak_gene_linkage/` |
-| MESC | upstream repository, Python 2.7 | `mesc.yml` | mediated heritability |
+| MESC | upstream repository, Python 2.7 | `mesc.yml` | `Main/mesc/` mediated heritability |
 | LDSC | upstream repository, Python 2.7 | `ldsc.yml` | `Main/sldsc/` S-LDSC, `Main/common/` GWAS munging |
 
 MESC and LDSC were run from their upstream repositories
@@ -79,9 +79,10 @@ than from a packaged release. MESC has none, and LDSC's only release dates from
 stacks they need.
 
 The S-LDSC wrapper scripts are in `Main/sldsc/`, with coordinate conversion
-and GWAS munging in `Main/common/`. The MESC wrapper scripts are not yet in
-this repository. The environment above is provided so the published expression
-and chromatin scores can be reused in the meantime.
+and GWAS munging in `Main/common/`. The MESC wrapper scripts are in
+`Main/mesc/`. MESC also calls PLINK 1.9 and the `gcta_nr_robust` binary it
+ships, neither of which `mesc.yml` installs, and `Main/mesc/` uses R 4.4 and a
+Python 3 interpreter with the GTEx `qtl` package for its input preparation.
 
 ## Sequence-to-function models
 
@@ -97,5 +98,5 @@ and Cerberus/baskerville (PyTorch) cannot share one. See
 | Gene annotation | GENCODE v46 (QTL mapping), v48 (sequence models) |
 | LD reference | 1000 Genomes Phase 3 European, GRCh38; set by `LD_PANEL_DIR` |
 | S-LDSC baseline | baseline v1.2 and baselineLD v2.2 |
-| MESC baseline | baselineLD v2.0 |
+| MESC baseline | baselineLD v2.0, pruned, as distributed with MESC |
 | dbSNP | build 155 |

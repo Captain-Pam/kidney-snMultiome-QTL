@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Purpose: wrapper script for preparing MESC/GCTA-compatible covariate tables.
+# Input:
+#   - one cell type name as the first positional argument, or ALL
+# Output:
+#   - 13_mesc/2_covariates/{celltype}.mesc_covariates.txt
+# Example:
+#   bash 3_mesc_indiv/1_prepare_inputs/run_1_2_prepare_covariates_for_mesc_indiv.sh TAL
+#   bash 3_mesc_indiv/1_prepare_inputs/run_1_2_prepare_covariates_for_mesc_indiv.sh ALL
+
+set -euo pipefail
+# Paths come from config.sh; set them there, or in the environment, before running.
+_mesc_code_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+. "${_mesc_code_dir}/config.sh"
+
+ROOT_CODE_DIR="${MESC_CODE_DIR}/eqtl"
+RSCRIPT="${MESC_RSCRIPT}"
+CELLTYPE="${1:-ALL}"
+
+if [[ "${CELLTYPE}" == "ALL" ]]; then
+  "${RSCRIPT}" "${ROOT_CODE_DIR}/3_mesc_indiv/1_prepare_inputs/1_2_prepare_covariates_for_mesc_indiv.R" --all
+else
+  "${RSCRIPT}" "${ROOT_CODE_DIR}/3_mesc_indiv/1_prepare_inputs/1_2_prepare_covariates_for_mesc_indiv.R" --celltype "${CELLTYPE}"
+fi

@@ -10,11 +10,13 @@
 #   [ -f "${REPO_ROOT}/config.sh" ] && . "${REPO_ROOT}/config.sh"
 #
 # Every setting below has a default in the scripts themselves, so the pipelines
-# run without a config.sh. Create one to point the scheduler at your partitions
-# or to change an analysis threshold without editing the scripts.
+# run without a config.sh. Create a config.sh to point the scheduler at your
+# partitions or to change an analysis threshold without editing the scripts.
 #
-# Main/s2f_models/ has its own config.example.sh for the sequence-to-function
-# models, which need reference genomes and model checkpoints.
+# Two stages are configured separately and read nothing from this file:
+# Main/mesc/ has its own config.sh, and Main/s2f_models/ its own
+# config.example.sh for the sequence-to-function models, which need reference
+# genomes and model checkpoints.
 
 # ─── Scheduler ────────────────────────────────────────────────────────────────
 # Partition names are site-specific. Set these to your own, or drop the sbatch
@@ -59,7 +61,8 @@ export COLOC_PPH4=0.7
 export GWAS_N=1700000
 
 # ─── S-LDSC and GWAS munging ──────────────────────────────────────────────────
-# LDSC has no release and runs on Python 2.7. Point LDSC_DIR at a checkout of
+# LDSC runs on Python 2.7. This study used a source checkout rather than the
+# v1.0.0 release. Point LDSC_DIR at a checkout of
 # https://github.com/bulik/ldsc (it holds ldsc.py, make_annot.py and
 # munge_sumstats.py) and LDSC_PYTHON at the interpreter of envs/ldsc.yml.
 export LDSC_DIR=software/ldsc
@@ -81,6 +84,10 @@ export LDSC_BASELINELD_DIR=data/reference/ldsc/1000G_Phase3_EUR_baselineLD_v2.2_
 # Directory holding bedtools for pybedtools, used by LDSC make_annot.py.
 # Leave empty when bedtools is already on PATH.
 export BEDTOOLS_DIR=
+
+# ─── PLINK ────────────────────────────────────────────────────────────────────
+# PLINK 1.9.
+export PLINK_BIN=plink
 
 # ─── Coordinate conversion ────────────────────────────────────────────────────
 # UCSC liftOver and the chain used by Main/common/liftover_bed.sh. Peak sets

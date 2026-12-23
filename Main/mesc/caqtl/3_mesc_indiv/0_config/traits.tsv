@@ -1,0 +1,4 @@
+trait_order	trait_label	gwas_sumstat
+1	trait_one	sumstats/trait_one.sumstats.gz
+2	trait_two	sumstats/trait_two.sumstats.gz
+3	trait_three	sumstats/trait_three.sumstats.gz

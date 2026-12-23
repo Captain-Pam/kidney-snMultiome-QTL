@@ -42,6 +42,7 @@ Downstream analyses:
 - [`sctwas`](Main/sctwas): cell-type-resolved TWAS and FOCUS fine-mapping.
 - [`smr`](Main/smr): SMR and HEIDI tests.
 - [`sldsc`](Main/sldsc): stratified LD score regression of kidney-function GWAS in cell-type-resolved chromatin annotations.
+- [`mesc`](Main/mesc): mediated heritability, from cell-type-resolved expression, chromatin and combined expression scores.
 - [`s2f_models`](Main/s2f_models): sequence-to-function models (ChromBPNet and a fine-tuned Cerberus) — training, variant effect scoring, attribution and figures.
 
 ## Software environments
@@ -61,7 +62,7 @@ conda activate eqtl
 ## Configuration
 
 Scripts take their paths, scheduler settings and analysis thresholds from the
-environment, with defaults that work without any configuration. To change them
+environment, with defaults that work without any configuration. To change these
 in one place, copy the template and edit it:
 
 ```sh
@@ -71,9 +72,13 @@ cp config.example.sh config.sh
 This sets the Slurm partitions and account, the job-array limit, the LD
 reference directory, and thresholds such as the MAF cutoff and the
 colocalization posterior. Shell scripts under `Main/` locate and source
-`config.sh` automatically; the R and Python stages read the same variables from
-the environment. No reference genome, LD panel, sample size or threshold is
-written into an analysis script.
+`config.sh` automatically, with two exceptions: `Main/mesc/` and
+`Main/s2f_models/` are configured from their own files beside the scripts. The
+R and Python stages mostly take their settings as command-line arguments
+instead, with defaults written into the script rather than read from the
+environment, including every input and output directory. Those path defaults
+are all relative, so nothing points outside the directory the command is run
+from.
 
 Scripts that submit Slurm job arrays print the commands to use, splitting the
 array when the task table is longer than the scheduler's `MaxArraySize`:
