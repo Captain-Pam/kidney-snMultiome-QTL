@@ -41,6 +41,7 @@ Downstream analyses:
 - [`peak_gene_linkage`](Main/peak_gene_linkage): single-nucleus peak-to-gene links (Open4Gene).
 - [`sctwas`](Main/sctwas): cell-type-resolved TWAS and FOCUS fine-mapping.
 - [`smr`](Main/smr): SMR and HEIDI tests.
+- [`sldsc`](Main/sldsc): stratified LD score regression of kidney-function GWAS in cell-type-resolved chromatin annotations.
 - [`s2f_models`](Main/s2f_models): sequence-to-function models (ChromBPNet and a fine-tuned Cerberus) — training, variant effect scoring, attribution and figures.
 
 ## Software environments

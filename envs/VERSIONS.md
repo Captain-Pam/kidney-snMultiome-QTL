@@ -70,15 +70,18 @@ SnapATAC2 2.9.0.dev0 is a development build; the Methods cite it as v2.9.
 | SMR | site install | — | `Main/smr/` SMR and HEIDI |
 | Open4Gene | 1.1.0 | site install (R) | `Main/peak_gene_linkage/` |
 | MESC | upstream repository, Python 2.7 | `mesc.yml` | mediated heritability |
-| LDSC | upstream repository, Python 2.7 | `ldsc.yml` | S-LDSC and GWAS munging |
+| LDSC | upstream repository, Python 2.7 | `ldsc.yml` | `Main/sldsc/` S-LDSC, `Main/common/` GWAS munging |
 
-MESC and LDSC have no releases and are run from their upstream repositories
-(https://github.com/douglasyao/mesc and https://github.com/bulik/ldsc); the
-environment files pin the Python 2.7 stacks they need.
+MESC and LDSC were run from their upstream repositories
+(https://github.com/douglasyao/mesc and https://github.com/bulik/ldsc) rather
+than from a packaged release. MESC has none, and LDSC's only release dates from
+2015 and predates the code used here. The environment files pin the Python 2.7
+stacks they need.
 
-The wrapper scripts for the MESC and S-LDSC stages are not yet in this
-repository. The environments above are provided so the published expression
-and chromatin scores can be reused, and the scripts will be added.
+The S-LDSC wrapper scripts are in `Main/sldsc/`, with coordinate conversion
+and GWAS munging in `Main/common/`. The MESC wrapper scripts are not yet in
+this repository. The environment above is provided so the published expression
+and chromatin scores can be reused in the meantime.
 
 ## Sequence-to-function models
 

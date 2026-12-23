@@ -1,4 +1,4 @@
-# Stratified LD score regression and GWAS munging (Main/ldsc/).
+# Stratified LD score regression and GWAS munging (Main/sldsc/, Main/common/).
 #
 #   conda env create -f envs/ldsc.yml && conda activate ldsc
 #

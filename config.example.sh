@@ -57,3 +57,34 @@ export QTL_FDR=0.1
 export COLOC_PPH4=0.7
 # GWAS sample size passed to coloc for the eGFR meta-analysis.
 export GWAS_N=1700000
+
+# ─── S-LDSC and GWAS munging ──────────────────────────────────────────────────
+# LDSC has no release and runs on Python 2.7. Point LDSC_DIR at a checkout of
+# https://github.com/bulik/ldsc (it holds ldsc.py, make_annot.py and
+# munge_sumstats.py) and LDSC_PYTHON at the interpreter of envs/ldsc.yml.
+export LDSC_DIR=software/ldsc
+export LDSC_PYTHON=python
+# Rscript used by the shell wrappers that call R scripts. Also read by
+# Main/peak_gene_linkage/ and Main/sctwas/.
+export RSCRIPT_BIN=Rscript
+# One directory holding the reference bundles LDSC distributes. The file names
+# expected under it are listed in Main/sldsc/README.md.
+export LDSC_REF_DIR=data/reference/ldsc
+# Regression SNP set passed to ldsc.py --print-snps when building custom LD
+# scores: one <prefix>.<chr>.snp per chromosome, taken from the baseline LD
+# score files rather than the generic HapMap3 list.
+export LDSC_PRINT_SNPS_DIR=data/reference/ldsc/print_snps
+export LDSC_PRINT_SNPS_PREFIX=baseline_shared
+# Default baseline for Main/sldsc/h2/1_merge_ldscores.R. The cell-type
+# prioritization branch passes --baseline_dir for baseline v1.2 instead.
+export LDSC_BASELINELD_DIR=data/reference/ldsc/1000G_Phase3_EUR_baselineLD_v2.2_ldscores
+# Directory holding bedtools for pybedtools, used by LDSC make_annot.py.
+# Leave empty when bedtools is already on PATH.
+export BEDTOOLS_DIR=
+
+# ─── Coordinate conversion ────────────────────────────────────────────────────
+# UCSC liftOver and the chain used by Main/common/liftover_bed.sh. Peak sets
+# are built in hg38 and lifted to hg19 for S-LDSC, whose reference panel and
+# baseline models are distributed in hg19.
+export LIFTOVER_BIN=liftOver
+export LIFTOVER_CHAIN=data/reference/hg38ToHg19.over.chain
