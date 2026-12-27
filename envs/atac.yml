@@ -1,4 +1,4 @@
-# Peak calling and the consensus peak set (Main/peaks/, Main/qc/).
+# Peak calling and the consensus peak set (Main/peak_calling/).
 #
 #   conda env create -f envs/atac.yml && conda activate atac
 #
