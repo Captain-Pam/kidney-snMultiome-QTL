@@ -19,6 +19,7 @@ dependencies:
   - bioconductor-qvalue=2.34.0
   - r-ggplot2
   - r-gridextra
+  - r-argparser=0.7.2
   - python=3.12.2
   - pandas
   - scipy

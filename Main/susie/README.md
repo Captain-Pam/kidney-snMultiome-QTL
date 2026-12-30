@@ -1,9 +1,14 @@
 # SuSiE fine-mapping
 
-Statistical fine-mapping of GWAS and single-cell eQTL summary statistics with
-[SuSiE-RSS](https://stephenslab.github.io/susieR/) (`runsusie`). Fine-mapping is
-run **independently** on each dataset; the fitted objects are consumed later by
-`../coloc/coloc_susie` for colocalization.
+Statistical fine-mapping of GWAS, single-cell eQTL and caQTL summary statistics
+with [SuSiE-RSS](https://stephenslab.github.io/susieR/) (`runsusie`).
+Fine-mapping is run **independently** on each dataset; the fitted objects are
+consumed later by `../coloc/coloc_susie` for colocalization.
+
+The sections below cover the GWAS and eQTL branches, which share this
+directory's LD panel. The caQTL branch builds LD from reference genotypes
+instead of from precomputed blocks, so it is configured separately and
+documented in `caqtl_finemapping/README.md`.
 
 ## Reference LD panel
 
@@ -30,6 +35,7 @@ GWAS), not something the analysis scripts do.
 ld_reference/      LD block index and LD matrix queries
 gwas_finemapping/  Fine-map the eGFR GWAS (per independent locus)
 eqtl_finemapping/  Fine-map the sc-eQTLs (per cell type / gene)
+caqtl_finemapping/ Fine-map the caQTLs (per cell type / caPeak)
 ```
 
 ## Paths

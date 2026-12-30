@@ -72,8 +72,10 @@ cp config.example.sh config.sh
 This sets the Slurm partitions and account, the job-array limit, the LD
 reference directory, and thresholds such as the MAF cutoff and the
 colocalization posterior. Shell scripts under `Main/` locate and source
-`config.sh` automatically, with two exceptions: `Main/mesc/` and
-`Main/s2f_models/` are configured from their own files beside the scripts. The
+`config.sh` automatically, with three exceptions: `Main/mesc/` and
+`Main/s2f_models/` are configured from their own files beside the scripts, and
+`Main/susie/caqtl_finemapping/` reads its settings from the environment, so
+export them or source `config.sh` before running it. The
 R and Python stages mostly take their settings as command-line arguments
 instead, with defaults written into the script rather than read from the
 environment, including every input and output directory. Those path defaults

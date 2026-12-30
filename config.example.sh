@@ -46,6 +46,13 @@ export ARRAY_THROTTLE=100
 export LD_PANEL_DIR=data/reference/ld/1000g_eur_grch38
 # Gene models for the colocalization locus plots, in the same build.
 export GENE_MODEL=data/reference/gene_model_hg38.rds
+# Main/susie/caqtl_finemapping/ builds LD from reference genotypes rather than
+# from the blocks above, so it needs the panel as a PLINK prefix in the same
+# build: <prefix>.bed, .bim and .fam. The second column of the .bim has to carry
+# positional IDs, which is what the variants are matched on.
+export KGP_PLINK_PREFIX=data/reference/1kgp/hg38_eur
+# Result root for that stage, shared by all four of its steps.
+export CAQTL_SUSIE_DIR=data/caqtl_susie_1kgp_hg38
 
 # ─── Analysis thresholds ──────────────────────────────────────────────────────
 # Minor allele frequency, applied two-sided on min(af, 1 - af). Genotype QC
